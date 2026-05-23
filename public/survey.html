@@ -103,6 +103,35 @@
 </script>
 
 
+<div id="chat-bubble" onclick="toggleChat()" style="position:fixed; bottom:20px; right:20px; background:#0088cc; color:white; padding:15px; border-radius:50%; cursor:pointer; z-index:1000; box-shadow: 0px 4px 10px rgba(0,0,0,0.3);">💬</div>
+<div id="chat-window" style="display:none; position:fixed; bottom:80px; right:20px; width:300px; height:400px; background:white; border:1px solid #ccc; border-radius:10px; flex-direction:column; z-index:1000; box-shadow: 0px 4px 15px rgba(0,0,0,0.2); font-family: sans-serif;">
+  <div style="background:#0088cc; color:white; padding:10px; border-radius:10px 10px 0 0; font-weight:bold;">Tour Support</div>
+  <div id="chat-messages" style="flex:1; padding:10px; overflow-y:auto; font-size:14px; background:#f9f9f9;"></div>
+  <div style="padding:10px; border-top:1px solid #eee; display:flex; background:white;">
+    <input type="text" id="chat-input" placeholder="Ask about drops..." style="flex:1; border:1px solid #ddd; padding:8px; border-radius:4px; outline:none;">
+    <button onclick="sendMessage()" style="margin-left:5px; background:#0088cc; color:white; border:none; padding:8px 12px; border-radius:4px; cursor:pointer;">Send</button>
+  </div>
+</div>
+<script>
+function toggleChat() {
+  const win = document.getElementById('chat-window');
+  win.style.display = win.style.display === 'none' ? 'flex' : 'none';
+}
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const msgArea = document.getElementById('chat-messages');
+  const text = input.value.trim();
+  if (!text) return;
+  msgArea.innerHTML += '<div style="margin-bottom:8px; text-align:right;"><span style="background:#0088cc; color:white; padding:6px 10px; border-radius:10px; display:inline-block;">' + text + '</span></div>';
+  input.value = '';
+  await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: text })
+  });
+  msgArea.scrollTop = msgArea.scrollHeight;
+}
+</script>
 </body>
 </html>
 
