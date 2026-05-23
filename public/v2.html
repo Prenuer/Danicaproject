@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fan Engagement Hub | 2026 Official Survey</title>
+    <style>
+        :root { --primary: #d32f2f; --dark: #212121; --light: #f4f4f4; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--light); color: var(--dark); margin: 0; padding: 20px; }
+        .container { max-width: 450px; margin: 40px auto; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h2 { color: var(--primary); margin-top: 0; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px; }
+        p { font-size: 0.9rem; color: #666; line-height: 1.5; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 0.85rem; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
+        button { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 1rem; }
+        button:hover { background: #b71c1c; transform: translateY(-2px); }
+        
+        #success-ui { display: none; text-align: center; animation: fadeIn 0.6s ease-in-out; }
+        .voucher-card { margin: 25px 0; padding: 20px; border: 2px dashed var(--primary); background: #fff5f5; border-radius: 8px; }
+        .code { display: block; font-size: 1.8rem; letter-spacing: 4px; color: var(--primary); font-weight: 900; margin-top: 10px; }
+        
+        footer { margin-top: 50px; font-size: 0.7rem; color: #999; text-align: center; line-height: 1.6; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="survey-ui">
+        <h2>Fan Passport 🏁</h2>
+        <p>Join the 2026 Inner Circle. Complete this 30-second survey to unlock your exclusive community voucher.</p>
+        
+        <div class="form-group">
+            <label>Preferred Email</label>
+            <input type="email" id="email" placeholder="name@example.com" required>
+        </div>
+
+        <div class="form-group">
+            <label>Primary Interest</label>
+            <select id="fanType">
+                <option value="racing">Racing & Technical Analysis</option>
+                <option value="lifestyle">Wellness & Entrepreneurship</option>
+                <option value="media">Podcasts & Media Content</option>
+            </select>
+        </div>
+
+        <button type="button" onclick="handleSubmission()">Claim My Voucher</button>
+    </div>
+
+    <div id="success-ui">
+        <h2 style="color: #2e7d32;">Verified ✅</h2>
+        <p>Your 2026 Fan Passport has been issued successfully.</p>
+        <div class="voucher-card">
+            <span style="font-size: 0.7rem; color: #666;">UNIQUE ACCESS KEY</span>
+            <span id="voucher-code" class="code"></span>
+        </div>
+        <p>Screenshot this code for upcoming drops.</p>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 Fan Engagement Hub. This is a fan-led research initiative.</p>
+    <p>Privacy Policy | Terms of Service | Opt-Out</p>
+</footer>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const sourceTag = urlParams.get('ref') || 'organic_direct';
+
+    async function handleSubmission() {
+        const email = document.getElementById('email').value;
+        const fanType = document.getElementById('fanType').value;
+
+        if(!email.includes('@')) return alert("Please enter a valid email.");
+
+        const btn = document.querySelector('button');
+        btn.innerText = "Verifying...";
+        btn.disabled = true;
+
+        try {
+            // Note the updated path: /api/submit-survey
+            const response = await fetch('/api/submit-survey', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ email, fanType, refSource: sourceTag })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                document.getElementById('survey-ui').style.display = 'none';
+                document.getElementById('success-ui').style.display = 'block';
+                document.getElementById('voucher-code').innerText = data.voucher;
+            } else {
+                throw new Error("Server rejected submission");
+            }
+        } catch (e) {
+            alert("Connection error. Ensure your server is active.");
+            btn.innerText = "Claim My Voucher";
+            btn.disabled = false;
+        }
+    }
+</script>
+
+
+</body>
+</html>
+
